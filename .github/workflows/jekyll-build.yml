@@ -1,6 +1,8 @@
 name: Build and deploy personal site
 
 on:
+  push:
+    branches: [master, 'pages-preview/**']
   workflow_dispatch:
 
 permissions:
