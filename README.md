@@ -12,7 +12,7 @@
 1. On the "New repository" page, enter your public repository name as "[your GitHub username].github.io", which will also be your website's URL.
 1. Edit site-wide configuration in `_config.yml` and double check that the `url` is the one that you just selected in the previous step and that `repository` reflects the correct path for your repository.
 1. Add your site content, upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
-1. Check status by going to the repository settings, in the "GitHub pages" section
+1. Check **Settings → Pages**. This fork uses **Deploy from a branch** with `master` and `/ (root)`.
 1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
 
 See more info at https://academicpages.github.io/
@@ -56,6 +56,8 @@ When you are initially working on your website, it is very useful to be able to 
     ```
     then try run `bundle install` again. If succeeded, you should see a folder called `vendor` and `.bundle`.
 
+1. If you change the JavaScript sources, run `npm install` and `npm run build:js`. Commit the generated `assets/js/main.min.js` with your changes. This fork bundles jQuery locally because branch-based GitHub Pages deployments do not run npm.
+
 1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change to Markdown (*.md) and HTML files, while changes to the core template and configuration (i.e., `_config.yml`) will require stopping and restarting Jekyll.
     You may also try `bundle exec jekyll serve -l -H localhost` to ensure jekyll to use specific dependencies on your own local machine.
 
@@ -68,8 +70,7 @@ Working from a different OS, or just want to avoid installing dependencies? You 
 You can build and execute the container by running the following command in the repository:
 
 ```bash
-chmod -R 777 .
-docker compose up
+docker compose run --rm --service-ports jekyll-site jekyll serve -H 0.0.0.0 -w --config _config.yml,_config_docker.yml
 ```
 
 You should now be able to access the website from `localhost:4000`.
