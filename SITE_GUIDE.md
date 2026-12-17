@@ -26,7 +26,7 @@ _includes/、_layouts/、_sass/、assets/ 主要控制页面结构、样式和�
 
 ### 修改首页介绍
 
-打开 _pages/about.md。最上面的两条三横线之间是页面设置，下面是普通 Markdown。修改正文后提交到 master，GitHub Pages 会自动重新构建。
+打开 _pages/about.md。最上面的两条三横线之间是页面设置，下面是普通 Markdown。修改正文后提交到 `master`，GitHub Actions 会自动生成网页并发布到 GitHub Pages。
 
 ### 修改侧栏信息
 
@@ -58,21 +58,30 @@ Google Scholar 目前通过 googlescholar_placeholder: true 显示为不可点�
 
 对应目录里保留并显示了 Academic Pages 的原始示例文件。添加真实内容时，可以复制最接近的示例并修改；不希望继续显示示例时，应删除示例文件，或在其 YAML 区域加入 published: false。
 
+## 自动发布
+
+在 GitHub 的 **Actions → Build and deploy personal site** 中查看最近一次构建。只有 `master` 会部署到正式网站。向 `pages-preview/` 开头的分支推送改动，只会生成供检查的文件包。仓库的 **Settings → Pages → Source** 应保持为 **GitHub Actions**。
+
+修改个人简介、简历或论文时，只需提交内容文件。构建时会自动生成 `assets/js/main.min.js`。如果修改了依赖，请一起更新相应的 `Gemfile.lock` 或 `package-lock.json`。
+
 ## 在 WSL 中本地预览
 
-在仓库根目录运行：
+安装 Ruby 3.3、Bundler 2.6.9 和 Node.js 24，在仓库根目录运行以下命令。
 
     bundle config set --local path 'vendor/bundle'
     bundle install
-    bundle exec jekyll serve -l -H 0.0.0.0
+    npm ci --ignore-scripts
+    npm run build:js
+    bundle exec jekyll serve -l -H 127.0.0.1
 
 然后在 Windows 浏览器打开 <http://localhost:4000>。如果改了 _config.yml，请按 Ctrl+C 停止服务后重新运行最后一条命令。
 
-提交前建议至少运行：
+提交前可运行以下命令检查改动。
 
     git status
     git diff --check
-    bundle exec jekyll build
+    npm run build:js
+    bundle exec jekyll build --strict_front_matter
 
 ## 从 Academic Pages 同步更新
 
@@ -86,7 +95,10 @@ Google Scholar 目前通过 googlescholar_placeholder: true 显示为不可点�
     git pull origin master
     git fetch upstream
     git merge upstream/master
-    bundle exec jekyll build
+    bundle install
+    npm ci --ignore-scripts
+    npm run build:js
+    bundle exec jekyll build --strict_front_matter
     git push origin master
 
 最常见的冲突文件是 _config.yml：通常应同时保留上游新增的设置和自己的姓名、网址、author 信息。合并前先提交自己的工作，发生冲突后用 git status 查看文件；不要直接丢弃整个个人版本或整个上游版本。

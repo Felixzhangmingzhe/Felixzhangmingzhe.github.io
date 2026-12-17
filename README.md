@@ -12,7 +12,7 @@
 1. On the "New repository" page, enter your public repository name as "[your GitHub username].github.io", which will also be your website's URL.
 1. Edit site-wide configuration in `_config.yml` and double check that the `url` is the one that you just selected in the previous step and that `repository` reflects the correct path for your repository.
 1. Add your site content, upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
-1. Check **Settings → Pages**. This fork uses **Deploy from a branch** with `master` and `/ (root)`.
+1. Check **Settings → Pages**. Set the publishing source to **GitHub Actions**. The [Pages workflow](.github/workflows/jekyll-build.yml) builds and deploys pushes to `master`. Branches under `pages-preview/` only build the site.
 1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
 
 See more info at https://academicpages.github.io/
@@ -24,56 +24,26 @@ Additional tutorials for working with the Academic Pages template can be found a
 
 ## Running locally
 
-When you are initially working on your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
+Use Ruby 3.3, Bundler 2.6.9 and Node.js 24 to match the Pages build.
 
-1. Clone the repository and made updates as detailed above.
+```bash
+bundle config set --local path vendor/bundle
+bundle install
+npm ci --ignore-scripts
+npm run build:js
+bundle exec jekyll serve -l -H 127.0.0.1
+```
 
-### Using a different IDE
-1. Make sure you have ruby-dev, bundler, and nodejs installed
-    
-    On most Linux distributions and [Windows Subsystem Linux](https://learn.microsoft.com/en-us/windows/wsl/about) the command is:
-    ```bash
-    sudo apt install ruby-dev ruby-bundler nodejs
-    ```
-    If you see error `Unable to locate package ruby-bundler`, `Unable to locate package nodejs `, run the following:
-    ```bash
-    sudo apt update && sudo apt upgrade -y
-    ```
-    then try running `sudo apt install ruby-dev ruby-bundler nodejs` again.
-
-    On MacOS the commands are:
-    ```bash
-    brew install ruby
-    brew install node
-    gem install bundler
-    ```
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-
-    If you see file permission error like `Fetching bundler-2.6.3.gem ERROR:  While executing gem (Gem::FilePermissionError) You don't have write permissions for the /var/lib/gems/3.2.0 directory.` or `Bundler::PermissionError: There was an error while trying to write to /usr/local/bin.`
-    Install Gems Locally (Recommended):
-    ```bash
-    bundle config set --local path 'vendor/bundle'
-    ```
-    then try run `bundle install` again. If succeeded, you should see a folder called `vendor` and `.bundle`.
-
-1. If you change the JavaScript sources, run `npm install` and `npm run build:js`. Commit the generated `assets/js/main.min.js` with your changes. This fork bundles jQuery locally because branch-based GitHub Pages deployments do not run npm.
-
-1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change to Markdown (*.md) and HTML files, while changes to the core template and configuration (i.e., `_config.yml`) will require stopping and restarting Jekyll.
-    You may also try `bundle exec jekyll serve -l -H localhost` to ensure jekyll to use specific dependencies on your own local machine.
-
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
+Open <http://localhost:4000>. Restart the server after editing `_config.yml`. Rebuild the JavaScript when changing its sources. The workflow generates `assets/js/main.min.js` with jQuery included. Commit dependency lockfiles with dependency changes.
 
 ## Using Docker
 
-Working from a different OS, or just want to avoid installing dependencies? You can use the provided `Dockerfile` to build a container that will run the site for you if you have [Docker](https://www.docker.com/) installed.
-
-You can build and execute the container by running the following command in the repository:
-
 ```bash
-docker compose run --rm --service-ports jekyll-site jekyll serve -H 0.0.0.0 -w --config _config.yml,_config_docker.yml
+docker compose build jekyll-site
+docker compose run --rm --service-ports jekyll-site npm run serve:docker
 ```
 
-You should now be able to access the website from `localhost:4000`.
+Open <http://localhost:4000> after the build finishes.
 
 ### Using the DevContainer in VS Code
 
