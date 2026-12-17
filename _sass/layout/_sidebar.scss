@@ -309,6 +309,13 @@
     white-space: nowrap;
   }
 
+  @include breakpoint($large) {
+    a[href^="mailto:"] {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   a {
     display: block;
     margin-bottom: 5px;
